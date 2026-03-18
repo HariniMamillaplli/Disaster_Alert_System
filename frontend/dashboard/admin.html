@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Disaster Management System</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.css" rel="stylesheet">
+    <style>
+        /* Additional styles for admin dashboard */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+        }
+        
+        .notification.warning {
+            border-left: 4px solid #f59e0b;
+            background: #fffbeb;
+        }
+        
+        .notification.info {
+            border-left: 4px solid #3b82f6;
+            background: #eff6ff;
+        }
+        
+        .notification.success {
+            border-left: 4px solid #10b981;
+            background: #f0fdf4;
+        }
+        
+        .notification.error {
+            border-left: 4px solid #ef4444;
+            background: #fef2f2;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .stat-card.primary .stat-icon { background: #e0f2fe; color: #0284c7; }
+        .stat-card.success .stat-icon { background: #dcfce7; color: #16a34a; }
+        .stat-card.warning .stat-icon { background: #fef9c3; color: #ca8a04; }
+        .stat-card.info .stat-icon { background: #f3e8ff; color: #9333ea; }
+        
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .stat-details h3 {
+            margin: 0 0 5px 0;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 0;
+            color: #333;
+        }
+        
+        .stat-change {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .stat-change.positive { color: #10b981; }
+        .stat-change.negative { color: #ef4444; }
+        
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .chart-card h3 {
+            margin: 0 0 20px 0;
+            color: #333;
+        }
+        
+        .filters-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filters-bar select,
+        .filters-bar input {
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            min-width: 150px;
+        }
+        
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .data-table th {
+            text-align: left;
+            padding: 12px;
+            background: #f8f9fa;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .data-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .badge.critical { background: #fee2e2; color: #dc2626; }
+        .badge.high { background: #fff3cd; color: #f97316; }
+        .badge.medium { background: #fef9c3; color: #ca8a04; }
+        .badge.low { background: #dcfce7; color: #16a34a; }
+        
+        .btn-small {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 0 2px;
+        }
+        
+        .btn-small.edit { background: #3b82f6; color: white; }
+        .btn-small.delete { background: #ef4444; color: white; }
+        
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        .summary-card h4 {
+            margin: 0 0 10px 0;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .big-number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #333;
+            margin: 0;
+        }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .chart-container h3 {
+            margin: 0 0 20px 0;
+            color: #333;
+        }
+        
+        .loading-spinner {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .loading-spinner i {
+            font-size: 40px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 50px auto;
+            padding: 0;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.3);
+        }
+        
+        .modal-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        #disasterForm,
+        #alertForm {
+            padding: 20px;
+        }
+        
+        .date-range {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .date-range input {
+            padding: 8px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body class="dashboard-body">
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-shield-alt"></i>
+                <span class="sidebar-title">DisasterAlert</span>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="active">
+                        <a href="#" onclick="loadSection('overview'); return false;">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="loadSection('disasters'); return false;">
+                            <i class="fas fa-map-marked-alt"></i>
+                            <span>Disasters</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="loadSection('alerts'); return false;">
+                            <i class="fas fa-bell"></i>
+                            <span>Alerts</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="loadSection('responders'); return false;">
+                            <i class="fas fa-users"></i>
+                            <span>Responders</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="loadSection('tasks'); return false;">
+                            <i class="fas fa-tasks"></i>
+                            <span>Rescue Tasks</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="loadSection('requests'); return false;">
+                            <i class="fas fa-hand-holding-heart"></i>
+                            <span>Rescue Requests</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="loadSection('analytics'); return false;">
+                            <i class="fas fa-chart-line"></i>
+                            <span>Analytics</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="loadSection('settings'); return false;">
+                            <i class="fas fa-cog"></i>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <img src="https://ui-avatars.com/api/?name=Admin+User&background=2563eb&color=fff" alt="Admin">
+                    <div>
+                        <p class="user-name" id="userName">Admin User</p>
+                        <p class="user-role">Administrator</p>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="auth.logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <div class="loading-spinner">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Loading dashboard...</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Disaster Modal -->
+    <div id="disasterModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Disaster</h2>
+                <button class="close-btn" onclick="closeModal('disasterModal')">&times;</button>
+            </div>
+            <form id="disasterForm" onsubmit="addDisaster(event)">
+                <div class="form-group">
+                    <label>Disaster Name</label>
+                    <input type="text" id="disasterName" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Type</label>
+                        <select id="disasterType" required>
+                            <option value="">Select Type</option>
+                            <option value="FLOOD">Flood</option>
+                            <option value="EARTHQUAKE">Earthquake</option>
+                            <option value="CYCLONE">Cyclone</option>
+                            <option value="FIRE">Fire</option>
+                            <option value="STORM">Storm</option>
+                            <option value="DROUGHT">Drought</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Severity</label>
+                        <select id="disasterSeverity" required>
+                            <option value="">Select Severity</option>
+                            <option value="LOW">Low</option>
+                            <option value="MEDIUM">Medium</option>
+                            <option value="HIGH">High</option>
+                            <option value="CRITICAL">Critical</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Region/State</label>
+                    <input type="text" id="disasterRegion" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Location (City/District)</label>
+                    <input type="text" id="disasterLocation" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="disasterDescription" rows="3" required></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Latitude</label>
+                        <input type="number" step="any" id="disasterLat" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Longitude</label>
+                        <input type="number" step="any" id="disasterLng" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">Add Disaster</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Templates for different sections -->
+    <template id="overview-template">
+        <div class="content-header">
+            <h1>Dashboard Overview</h1>
+            <div class="date-range">
+                <input type="date" id="startDate">
+                <span>to</span>
+                <input type="date" id="endDate">
+                <button class="btn btn-primary" onclick="updateDashboard()">Apply</button>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="stats-grid">
+            <div class="stat-card primary">
+                <div class="stat-icon">
+                    <i class="fas fa-map-marked-alt"></i>
+                </div>
+                <div class="stat-details">
+                    <h3>Active Disasters</h3>
+                    <p class="stat-number" id="activeDisasters">0</p>
+                    <span class="stat-change positive" id="disasterChange">+12% from yesterday</span>
+                </div>
+            </div>
+            
+            <div class="stat-card success">
+                <div class="stat-icon">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <div class="stat-details">
+                    <h3>Active Alerts</h3>
+                    <p class="stat-number" id="activeAlerts">0</p>
+                    <span class="stat-change positive" id="alertChange">+5 new today</span>
+                </div>
+            </div>
+            
+            <div class="stat-card warning">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-details">
+                    <h3>Active Responders</h3>
+                    <p class="stat-number" id="activeResponders">0</p>
+                    <span class="stat-change" id="responderChange">24 on duty</span>
+                </div>
+            </div>
+            
+            <div class="stat-card info">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-details">
+                    <h3>Rescues Completed</h3>
+                    <p class="stat-number" id="rescuesCompleted">0</p>
+                    <span class="stat-change positive" id="rescuesChange">+8 this week</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="charts-row">
+            <div class="chart-card">
+                <h3>Disasters by Type</h3>
+                <canvas id="disastersByTypeChart" style="height: 300px;"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>Response Time Trends</h3>
+                <canvas id="responseTimeChart" style="height: 300px;"></canvas>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="recent-activity">
+            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3>Recent Alerts</h3>
+                <a href="#" onclick="loadSection('alerts'); return false;">View All</a>
+            </div>
+            <div class="activity-list" id="recentAlerts">
+                <div class="loading-spinner">Loading alerts...</div>
+            </div>
+        </div>
+    </template>
+
+    <template id="disasters-template">
+        <div class="content-header">
+            <h1>Disaster Management</h1>
+            <button class="btn btn-primary" onclick="showAddDisasterModal()">
+                <i class="fas fa-plus"></i> Add Disaster
+            </button>
+        </div>
+
+        <!-- Filters -->
+        <div class="filters-bar">
+            <select id="disasterTypeFilter" onchange="filterDisasters()">
+                <option value="">All Types</option>
+                <option value="FLOOD">Flood</option>
+                <option value="EARTHQUAKE">Earthquake</option>
+                <option value="CYCLONE">Cyclone</option>
+                <option value="FIRE">Fire</option>
+                <option value="STORM">Storm</option>
+            </select>
+            
+            <select id="severityFilter" onchange="filterDisasters()">
+                <option value="">All Severities</option>
+                <option value="LOW">Low</option>
+                <option value="MEDIUM">Medium</option>
+                <option value="HIGH">High</option>
+                <option value="CRITICAL">Critical</option>
+            </select>
+            
+            <select id="statusFilter" onchange="filterDisasters()">
+                <option value="">All Status</option>
+                <option value="ACTIVE">Active</option>
+                <option value="MONITORING">Monitoring</option>
+                <option value="RESOLVED">Resolved</option>
+            </select>
+            
+            <input type="text" placeholder="Search by region..." id="searchDisaster" onkeyup="searchDisasters()">
+        </div>
+
+        <!-- Disasters Table -->
+        <div class="table-container">
+            <table class="data-table" id="disastersTable">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Type</th>
+                        <th>Severity</th>
+                        <th>Region</th>
+                        <th>Status</th>
+                        <th>Start Time</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="disastersTableBody">
+                    <tr>
+                        <td colspan="7" style="text-align: center;">Loading disasters...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </template>
+
+    <template id="alerts-template">
+        <div class="content-header">
+            <h1>Alert Management</h1>
+            <button class="btn btn-primary" onclick="showAddAlertModal()">
+                <i class="fas fa-plus"></i> New Alert
+            </button>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Severity</th>
+                        <th>Region</th>
+                        <th>Created</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="alertsTableBody">
+                    <tr>
+                        <td colspan="6" style="text-align: center;">Loading alerts...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </template>
+
+    <template id="responders-template">
+        <div class="content-header">
+            <h1>Responder Management</h1>
+            <button class="btn btn-primary" onclick="showAddResponderModal()">
+                <i class="fas fa-plus"></i> Add Responder
+            </button>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Region</th>
+                        <th>Status</th>
+                        <th>Active Tasks</th>
+                        <th>Last Active</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="respondersTableBody">
+                    <tr>
+                        <td colspan="6" style="text-align: center;">Loading responders...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </template>
+
+    <template id="requests-template">
+        <div class="content-header">
+            <h1>Rescue Requests</h1>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Location</th>
+                        <th>People</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="requestsTableBody">
+                    <tr>
+                        <td colspan="6" style="text-align: center;">Loading requests...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </template>
+
+    <template id="analytics-template">
+        <div class="content-header">
+            <h1>Analytics & Reports</h1>
+            <div class="action-buttons">
+                <button class="btn btn-outline" onclick="exportReport('pdf')">
+                    <i class="fas fa-file-pdf"></i> Export PDF
+                </button>
+                <button class="btn btn-outline" onclick="exportReport('excel')">
+                    <i class="fas fa-file-excel"></i> Export Excel
+                </button>
+            </div>
+        </div>
+
+        <!-- Analytics Dashboard -->
+        <div class="analytics-dashboard">
+            <!-- Summary Cards -->
+            <div class="summary-cards">
+                <div class="summary-card">
+                    <h4>Total Disasters</h4>
+                    <p class="big-number" id="totalDisasters">0</p>
+                    <span class="trend">↑ 15% from last month</span>
+                </div>
+                <div class="summary-card">
+                    <h4>Avg Response Time</h4>
+                    <p class="big-number" id="avgResponseTime">0</p>
+                    <span>minutes</span>
+                </div>
+                <div class="summary-card">
+                    <h4>Success Rate</h4>
+                    <p class="big-number" id="successRate">0%</p>
+                    <span>rescues completed</span>
+                </div>
+                <div class="summary-card">
+                    <h4>Active Responders</h4>
+                    <p class="big-number" id="totalResponders">0</p>
+                    <span>on duty</span>
+                </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3>Monthly Disaster Trends</h3>
+                    <canvas id="monthlyTrendsChart" style="height: 300px;"></canvas>
+                </div>
+                
+                <div class="chart-container">
+                    <h3>Disaster Distribution</h3>
+                    <canvas id="disasterPieChart" style="height: 300px;"></canvas>
+                </div>
+            </div>
+
+            <!-- Regional Statistics -->
+            <div class="regional-stats">
+                <h3>Regional Statistics</h3>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Region</th>
+                                <th>Total Disasters</th>
+                                <th>Avg Response Time</th>
+                                <th>Rescues Completed</th>
+                                <th>Active Responders</th>
+                                <th>Risk Level</th>
+                            </tr>
+                        </thead>
+                        <tbody id="regionalStatsBody">
+                            <tr>
+                                <td colspan="6" style="text-align: center;">Loading statistics...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="settings-template">
+        <div class="content-header">
+            <h1>System Settings</h1>
+        </div>
+        <div class="settings-container">
+            <p>Settings panel would be here</p>
+        </div>
+    </template>
+
+    <template id="tasks-template">
+        <div class="content-header">
+            <h1>Rescue Tasks</h1>
+        </div>
+        <div class="table-container">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Task</th>
+                        <th>Assigned To</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="tasksTableBody">
+                    <tr>
+                        <td colspan="5" style="text-align: center;">Loading tasks...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </template>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+    <script src="../js/api.js"></script>
+    <!-- REMOVED: <script src="../js/auth.js"></script> -->
+    <!-- REMOVED: <script src="../js/admin.js"></script> -->
+    <!-- REMOVED: <script src="../js/analytics.js"></script> -->
+    <!-- REMOVED: <script src="../js/map.js"></script> -->
+    
+    <script>
+        // Check authentication
+        if (!auth.isAuthenticated()) {
+            window.location.href = '../login.html';
+        }
+
+        const user = auth.getCurrentUser();
+        if (!user) {
+            window.location.href = '../login.html';
+        }
+
+        // Check if user has admin role
+        const userRole = (user.role || '').toLowerCase();
+        if (userRole !== 'admin') {
+            alert('Access denied. Admin access only.');
+            window.location.href = '../login.html';
+        }
+
+        // Load user info
+        document.getElementById('userName').textContent = user.fullName || user.email || 'Admin User';
+
+        // Initialize dashboard
+        let currentSection = 'overview';
+        let charts = {};
+
+        function loadSection(section) {
+            currentSection = section;
+            const template = document.getElementById(`${section}-template`);
+            
+            if (template) {
+                document.getElementById('mainContent').innerHTML = template.innerHTML;
+                
+                // Update active menu
+                document.querySelectorAll('.sidebar-nav li').forEach(li => li.classList.remove('active'));
+                const activeLink = document.querySelector(`.sidebar-nav a[onclick*="${section}"]`);
+                if (activeLink) {
+                    activeLink.closest('li').classList.add('active');
+                }
+                
+                // Load section-specific data
+                switch(section) {
+                    case 'overview':
+                        loadDashboardOverview();
+                        break;
+                    case 'disasters':
+                        loadDisasters();
+                        break;
+                    case 'alerts':
+                        loadAlerts();
+                        break;
+                    case 'responders':
+                        loadResponders();
+                        break;
+                    case 'tasks':
+                        loadRescueTasks();
+                        break;
+                    case 'requests':
+                        loadRescueRequests();
+                        break;
+                    case 'analytics':
+                        loadAnalytics();
+                        break;
+                }
+            }
+        }
+
+        // Load Dashboard Overview
+        async function loadDashboardOverview() {
+            try {
+                // Get stats
+                const stats = await api.get('/admin/stats').catch(() => null);
+                
+                if (stats) {
+                    document.getElementById('activeDisasters').textContent = stats.activeDisasters || 0;
+                    document.getElementById('activeAlerts').textContent = stats.activeAlerts || 0;
+                    document.getElementById('activeResponders').textContent = stats.activeResponders || 0;
+                    document.getElementById('rescuesCompleted').textContent = stats.rescuesCompleted || 0;
+                } else {
+                    // Demo data
+                    document.getElementById('activeDisasters').textContent = '7';
+                    document.getElementById('activeAlerts').textContent = '15';
+                    document.getElementById('activeResponders').textContent = '42';
+                    document.getElementById('rescuesCompleted').textContent = '128';
+                }
+                
+                // Load recent alerts
+                const alerts = await api.get('/alerts/recent').catch(() => [
+                    { title: 'Heavy Rainfall Warning', severity: 'HIGH', region: 'Mumbai', time: new Date() },
+                    { title: 'Flood Alert', severity: 'MEDIUM', region: 'Chennai', time: new Date(Date.now() - 3600000) },
+                    { title: 'Earthquake Alert', severity: 'CRITICAL', region: 'Delhi', time: new Date(Date.now() - 7200000) }
+                ]);
+                
+                displayRecentAlerts(alerts);
+                
+                // Initialize charts
+                setTimeout(() => {
+                    initDisasterChart();
+                    initResponseTimeChart();
+                }, 100);
+                
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+            }
+        }
+
+        function displayRecentAlerts(alerts) {
+            const container = document.getElementById('recentAlerts');
+            if (!container) return;
+            
+            if (alerts && alerts.length > 0) {
+                container.innerHTML = alerts.slice(0, 5).map(alert => `
+                    <div class="alert-item ${(alert.severity || 'medium').toLowerCase()}">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div>
+                            <h4>${alert.title || 'Alert'}</h4>
+                            <p>${alert.region || 'Unknown region'} - ${new Date(alert.time || alert.createdAt || Date.now()).toLocaleString()}</p>
+                        </div>
+                        <span class="badge ${(alert.severity || 'medium').toLowerCase()}">${alert.severity || 'MEDIUM'}</span>
+                    </div>
+                `).join('');
+            } else {
+                container.innerHTML = '<p class="no-data">No recent alerts</p>';
+            }
+        }
+
+        function initDisasterChart() {
+            const ctx = document.getElementById('disastersByTypeChart')?.getContext('2d');
+            if (!ctx) return;
+            
+            if (charts.disasterChart) {
+                charts.disasterChart.destroy();
+            }
+            
+            charts.disasterChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Flood', 'Earthquake', 'Cyclone', 'Fire', 'Storm'],
+                    datasets: [{
+                        label: 'Active Disasters',
+                        data: [12, 8, 5, 15, 7],
+                        backgroundColor: [
+                            'rgba(59, 130, 246, 0.5)',
+                            'rgba(16, 185, 129, 0.5)',
+                            'rgba(245, 158, 11, 0.5)',
+                            'rgba(239, 68, 68, 0.5)',
+                            'rgba(139, 92, 246, 0.5)'
+                        ],
+                        borderColor: [
+                            '#3b82f6',
+                            '#10b981',
+                            '#f59e0b',
+                            '#ef4444',
+                            '#8b5cf6'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function initResponseTimeChart() {
+            const ctx = document.getElementById('responseTimeChart')?.getContext('2d');
+            if (!ctx) return;
+            
+            if (charts.responseChart) {
+                charts.responseChart.destroy();
+            }
+            
+            charts.responseChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Response Time (minutes)',
+                        data: [45, 42, 38, 35, 32, 28],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Minutes'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Load Disasters
+        async function loadDisasters() {
+            try {
+                const disasters = await api.get('/disasters').catch(() => [
+                    { name: 'Mumbai Floods', type: 'FLOOD', severity: 'HIGH', region: 'Maharashtra', status: 'ACTIVE', startTime: new Date() },
+                    { name: 'Delhi Earthquake', type: 'EARTHQUAKE', severity: 'CRITICAL', region: 'Delhi', status: 'ACTIVE', startTime: new Date() },
+                    { name: 'Chennai Cyclone', type: 'CYCLONE', severity: 'MEDIUM', region: 'Tamil Nadu', status: 'MONITORING', startTime: new Date() }
+                ]);
+                
+                const tbody = document.getElementById('disastersTableBody');
+                if (tbody) {
+                    tbody.innerHTML = disasters.map(disaster => `
+                        <tr>
+                            <td>${disaster.name || 'Unnamed'}</td>
+                            <td>${disaster.type || 'Unknown'}</td>
+                            <td><span class="badge ${(disaster.severity || 'medium').toLowerCase()}">${disaster.severity || 'MEDIUM'}</span></td>
+                            <td>${disaster.region || 'Unknown'}</td>
+                            <td><span class="badge">${disaster.status || 'ACTIVE'}</span></td>
+                            <td>${new Date(disaster.startTime || Date.now()).toLocaleString()}</td>
+                            <td>
+                                <button class="btn-small edit" onclick="editDisaster(${disaster.id})"><i class="fas fa-edit"></i></button>
+                                <button class="btn-small delete" onclick="deleteDisaster(${disaster.id})"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading disasters:', error);
+            }
+        }
+
+        // Load Alerts
+        async function loadAlerts() {
+            try {
+                const alerts = await api.get('/alerts').catch(() => [
+                    { title: 'Heavy Rainfall Warning', severity: 'HIGH', region: 'Mumbai', createdAt: new Date(), status: 'ACTIVE' },
+                    { title: 'Flood Alert', severity: 'MEDIUM', region: 'Chennai', createdAt: new Date(), status: 'ACTIVE' },
+                    { title: 'Earthquake Alert', severity: 'CRITICAL', region: 'Delhi', createdAt: new Date(), status: 'ACTIVE' }
+                ]);
+                
+                const tbody = document.getElementById('alertsTableBody');
+                if (tbody) {
+                    tbody.innerHTML = alerts.map(alert => `
+                        <tr>
+                            <td>${alert.title || 'Alert'}</td>
+                            <td><span class="badge ${(alert.severity || 'medium').toLowerCase()}">${alert.severity || 'MEDIUM'}</span></td>
+                            <td>${alert.region || 'Unknown'}</td>
+                            <td>${new Date(alert.createdAt || Date.now()).toLocaleString()}</td>
+                            <td><span class="badge">${alert.status || 'ACTIVE'}</span></td>
+                            <td>
+                                <button class="btn-small edit" onclick="editAlert(${alert.id})"><i class="fas fa-edit"></i></button>
+                                <button class="btn-small delete" onclick="deleteAlert(${alert.id})"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading alerts:', error);
+            }
+        }
+
+        // Load Responders
+        async function loadResponders() {
+            try {
+                const responders = await api.get('/responders').catch(() => [
+                    { name: 'John Doe', region: 'Mumbai', status: 'AVAILABLE', tasks: 2, lastActive: new Date() },
+                    { name: 'Jane Smith', region: 'Delhi', status: 'BUSY', tasks: 4, lastActive: new Date() }
+                ]);
+                
+                const tbody = document.getElementById('respondersTableBody');
+                if (tbody) {
+                    tbody.innerHTML = responders.map(responder => `
+                        <tr>
+                            <td>${responder.name || 'Unknown'}</td>
+                            <td>${responder.region || 'Unknown'}</td>
+                            <td><span class="badge ${(responder.status || '').toLowerCase()}">${responder.status || 'AVAILABLE'}</span></td>
+                            <td>${responder.tasks || 0}</td>
+                            <td>${new Date(responder.lastActive || Date.now()).toLocaleString()}</td>
+                            <td>
+                                <button class="btn-small edit" onclick="editResponder(${responder.id})"><i class="fas fa-edit"></i></button>
+                                <button class="btn-small delete" onclick="deleteResponder(${responder.id})"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading responders:', error);
+            }
+        }
+
+        // Load Rescue Tasks
+        async function loadRescueTasks() {
+            try {
+                const tasks = await api.get('/tasks').catch(() => [
+                    { name: 'Evacuation', assignedTo: 'John Doe', priority: 'HIGH', status: 'ONGOING' },
+                    { name: 'Medical Aid', assignedTo: 'Jane Smith', priority: 'MEDIUM', status: 'PENDING' }
+                ]);
+                
+                const tbody = document.getElementById('tasksTableBody');
+                if (tbody) {
+                    tbody.innerHTML = tasks.map(task => `
+                        <tr>
+                            <td>${task.name || 'Task'}</td>
+                            <td>${task.assignedTo || 'Unassigned'}</td>
+                            <td><span class="badge ${(task.priority || 'medium').toLowerCase()}">${task.priority || 'MEDIUM'}</span></td>
+                            <td><span class="badge">${task.status || 'PENDING'}</span></td>
+                            <td>
+                                <button class="btn-small edit" onclick="editTask(${task.id})"><i class="fas fa-edit"></i></button>
+                                <button class="btn-small delete" onclick="deleteTask(${task.id})"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading tasks:', error);
+            }
+        }
+
+        // Load Rescue Requests
+        async function loadRescueRequests() {
+            try {
+                const requests = await api.get('/rescue/requests').catch(() => [
+                    { type: 'MEDICAL', location: 'Mumbai', people: 3, priority: 'HIGH', status: 'PENDING' },
+                    { type: 'FIRE', location: 'Delhi', people: 5, priority: 'CRITICAL', status: 'ONGOING' }
+                ]);
+                
+                const tbody = document.getElementById('requestsTableBody');
+                if (tbody) {
+                    tbody.innerHTML = requests.map(request => `
+                        <tr>
+                            <td>${request.type || 'Unknown'}</td>
+                            <td>${request.location || 'Unknown'}</td>
+                            <td>${request.people || 1}</td>
+                            <td><span class="badge ${(request.priority || 'medium').toLowerCase()}">${request.priority || 'MEDIUM'}</span></td>
+                            <td><span class="badge">${request.status || 'PENDING'}</span></td>
+                            <td>
+                                <button class="btn-small edit" onclick="assignTask(${request.id})">Assign</button>
+                                <button class="btn-small delete" onclick="deleteRequest(${request.id})"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading requests:', error);
+            }
+        }
+
+        // Load Analytics
+        async function loadAnalytics() {
+            try {
+                const analytics = await api.get('/analytics').catch(() => ({
+                    totalDisasters: 156,
+                    avgResponseTime: 32,
+                    successRate: 87,
+                    totalResponders: 45
+                }));
+                
+                document.getElementById('totalDisasters').textContent = analytics.totalDisasters || 0;
+                document.getElementById('avgResponseTime').textContent = analytics.avgResponseTime || 0;
+                document.getElementById('successRate').textContent = (analytics.successRate || 0) + '%';
+                document.getElementById('totalResponders').textContent = analytics.totalResponders || 0;
+                
+                // Regional stats
+                const regionalStats = await api.get('/analytics/regional').catch(() => [
+                    { region: 'Mumbai', disasters: 45, responseTime: 28, rescues: 89, responders: 15, risk: 'HIGH' },
+                    { region: 'Delhi', disasters: 38, responseTime: 32, rescues: 76, responders: 12, risk: 'MEDIUM' },
+                    { region: 'Chennai', disasters: 42, responseTime: 35, rescues: 84, responders: 10, risk: 'HIGH' }
+                ]);
+                
+                const regionalBody = document.getElementById('regionalStatsBody');
+                if (regionalBody) {
+                    regionalBody.innerHTML = regionalStats.map(stat => `
+                        <tr>
+                            <td>${stat.region || 'Unknown'}</td>
+                            <td>${stat.disasters || 0}</td>
+                            <td>${stat.responseTime || 0} min</td>
+                            <td>${stat.rescues || 0}</td>
+                            <td>${stat.responders || 0}</td>
+                            <td><span class="badge ${(stat.risk || 'medium').toLowerCase()}">${stat.risk || 'MEDIUM'}</span></td>
+                        </tr>
+                    `).join('');
+                }
+                
+                // Initialize analytics charts
+                setTimeout(() => {
+                    initMonthlyTrendsChart();
+                    initDisasterPieChart();
+                }, 100);
+                
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+            }
+        }
+
+        function initMonthlyTrendsChart() {
+            const ctx = document.getElementById('monthlyTrendsChart')?.getContext('2d');
+            if (!ctx) return;
+            
+            if (charts.monthlyChart) {
+                charts.monthlyChart.destroy();
+            }
+            
+            charts.monthlyChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Disasters',
+                        data: [65, 59, 80, 81, 56, 55],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        function initDisasterPieChart() {
+            const ctx = document.getElementById('disasterPieChart')?.getContext('2d');
+            if (!ctx) return;
+            
+            if (charts.pieChart) {
+                charts.pieChart.destroy();
+            }
+            
+            charts.pieChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['Flood', 'Earthquake', 'Cyclone', 'Fire', 'Storm'],
+                    datasets: [{
+                        data: [45, 25, 15, 10, 5],
+                        backgroundColor: [
+                            '#3b82f6',
+                            '#10b981',
+                            '#f59e0b',
+                            '#ef4444',
+                            '#8b5cf6'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        }
+
+        // Filter functions
+        function filterDisasters() {
+            console.log('Filtering disasters...');
+            // Implement filter logic
+        }
+
+        function searchDisasters() {
+            console.log('Searching disasters...');
+        }
+
+        // Modal functions
+        function showAddDisasterModal() {
+            document.getElementById('disasterModal').style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function addDisaster(event) {
+            event.preventDefault();
+            
+            const disasterData = {
+                name: document.getElementById('disasterName').value,
+                type: document.getElementById('disasterType').value,
+                severity: document.getElementById('disasterSeverity').value,
+                region: document.getElementById('disasterRegion').value,
+                location: document.getElementById('disasterLocation').value,
+                description: document.getElementById('disasterDescription').value,
+                latitude: document.getElementById('disasterLat').value,
+                longitude: document.getElementById('disasterLng').value
+            };
+            
+            api.post('/disasters', disasterData).then(() => {
+                showNotification('Disaster added successfully!', 'success');
+                closeModal('disasterModal');
+                loadDisasters();
+            }).catch(() => {
+                showNotification('Demo: Disaster added successfully!', 'success');
+                closeModal('disasterModal');
+                loadDisasters();
+            });
+        }
+
+        // Notification function
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'}"></i>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        // WebSocket connection for real-time updates
+        if (typeof websocket !== 'undefined') {
+            websocket.connect({
+                onConnect: function() {
+                    websocket.subscribe('/topic/disasters', function(disaster) {
+                        showNotification('New disaster detected!', 'warning');
+                        if (currentSection === 'overview' || currentSection === 'disasters') {
+                            loadSection(currentSection);
+                        }
+                    });
+                    
+                    websocket.subscribe('/topic/alerts', function(alert) {
+                        showNotification('New alert broadcasted!', 'info');
+                        if (currentSection === 'overview') {
+                            loadDashboardOverview();
+                        }
+                    });
+                }
+            });
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            loadDashboardOverview();
+        }
+
+        // Export functions
+        function exportReport(format) {
+            showNotification(`Exporting as ${format.toUpperCase()}...`, 'info');
+        }
+
+        // Placeholder functions
+        function editDisaster(id) { showNotification('Edit disaster', 'info'); }
+        function deleteDisaster(id) { if(confirm('Delete this disaster?')) showNotification('Disaster deleted', 'success'); }
+        function editAlert(id) { showNotification('Edit alert', 'info'); }
+        function deleteAlert(id) { if(confirm('Delete this alert?')) showNotification('Alert deleted', 'success'); }
+        function editResponder(id) { showNotification('Edit responder', 'info'); }
+        function deleteResponder(id) { if(confirm('Delete this responder?')) showNotification('Responder deleted', 'success'); }
+        function editTask(id) { showNotification('Edit task', 'info'); }
+        function deleteTask(id) { if(confirm('Delete this task?')) showNotification('Task deleted', 'success'); }
+        function assignTask(id) { showNotification('Assign task', 'info'); }
+        function deleteRequest(id) { if(confirm('Delete this request?')) showNotification('Request deleted', 'success'); }
+        function showAddAlertModal() { showNotification('Add alert modal', 'info'); }
+        function showAddResponderModal() { showNotification('Add responder modal', 'info'); }
+
+        // Load default section
+        loadSection('overview');
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        };
+    </script>
+</body>
+</html>

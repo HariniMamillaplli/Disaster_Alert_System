@@ -1,0 +1,200 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Disaster Management System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <i class="fas fa-shield-alt"></i>
+                <h2>Welcome Back</h2>
+                <p>Login to access your dashboard</p>
+            </div>
+            
+            <form id="loginForm" class="auth-form">
+                <div class="form-group">
+                    <label for="email">
+                        <i class="fas fa-envelope"></i>
+                        Email Address
+                    </label>
+                    <input type="email" id="email" name="email" required 
+                           placeholder="Enter your email">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">
+                        <i class="fas fa-lock"></i>
+                        Password
+                    </label>
+                    <div class="password-input">
+                        <input type="password" id="password" name="password" required 
+                               placeholder="Enter your password">
+                        <i class="fas fa-eye toggle-password"></i>
+                    </div>
+                </div>
+                
+                <div class="form-options">
+                    <label class="checkbox">
+                        <input type="checkbox" name="remember">
+                        <span>Remember me</span>
+                    </label>
+                    <a href="#" class="forgot-password">Forgot Password?</a>
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block" id="loginBtn">
+                    <span class="btn-text">Login</span>
+                    <span class="btn-loader" style="display: none;">
+                        <i class="fas fa-spinner fa-spin"></i>
+                    </span>
+                </button>
+                
+                <!-- ADD THIS MESSAGE DIV -->
+                <div id="loginMessage" class="message" style="display: none; margin-top: 15px; padding: 10px; border-radius: 5px; text-align: center;"></div>
+                
+                <div class="auth-footer">
+                    <p>Don't have an account? <a href="register.html">Register here</a></p>
+                </div>
+                
+                <div class="demo-credentials">
+                    <p><strong>Demo Credentials:</strong></p>
+                    <p>Admin: admin@example.com / Admin@123</p>
+                    <p>Responder: responder@example.com / Responder@123</p>
+                    <p>Citizen: citizen@example.com / Citizen@123</p>
+                    <!-- ADD THIS NOTE -->
+                    <p style="color: #667eea; margin-top: 10px;"><i>Or use any email you registered with</i></p>
+                </div>
+            </form>
+        </div>
+        
+        <div class="auth-info">
+            <div class="info-content">
+                <h3>Disaster Management & Alert System</h3>
+                <ul>
+                    <li><i class="fas fa-check-circle"></i> Real-time disaster monitoring</li>
+                    <li><i class="fas fa-check-circle"></i> Instant alert broadcasting</li>
+                    <li><i class="fas fa-check-circle"></i> Efficient rescue coordination</li>
+                    <li><i class="fas fa-check-circle"></i> Comprehensive analytics</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/api.js"></script>
+    <!-- REMOVE or COMMENT OUT js/auth.js if it conflicts -->
+    <!-- <script src="js/auth.js"></script> -->
+    
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const loginBtn = document.getElementById('loginBtn');
+            const btnText = document.querySelector('.btn-text');
+            const btnLoader = document.querySelector('.btn-loader');
+            const messageDiv = document.getElementById('loginMessage');
+            
+            // Show loading state
+            loginBtn.disabled = true;
+            btnText.style.display = 'none';
+            btnLoader.style.display = 'inline-block';
+            messageDiv.style.display = 'none';
+            
+            try {
+                // Call the auth.login from api.js
+                const result = await auth.login(email, password);
+                
+                if (result.success) {
+                    // Show success message
+                    messageDiv.style.display = 'block';
+                    messageDiv.className = 'message success';
+                    messageDiv.style.background = '#d4edda';
+                    messageDiv.style.color = '#155724';
+                    messageDiv.style.border = '1px solid #c3e6cb';
+                    messageDiv.innerHTML = '✅ Login successful! Redirecting to dashboard...';
+                    
+                    // Get user role and redirect
+                    setTimeout(() => {
+                        const user = auth.getCurrentUser();
+                        
+                        if (user && user.role) {
+                            const role = user.role.toLowerCase();
+                            
+                            // Map roles to dashboard files
+                            const dashboardMap = {
+                                'admin': 'admin',
+                                'manager': 'manager',
+                                'responder': 'responder',
+                                'user': 'citizen',
+                                'citizen': 'citizen'
+                            };
+                            
+                            const dashboardPage = dashboardMap[role] || 'citizen';
+                            window.location.href = `dashboard/${dashboardPage}.html`;
+                        } else {
+                            window.location.href = 'dashboard/citizen.html';
+                        }
+                    }, 1500);
+                    
+                } else {
+                    // Show error message
+                    messageDiv.style.display = 'block';
+                    messageDiv.className = 'message error';
+                    messageDiv.style.background = '#f8d7da';
+                    messageDiv.style.color = '#721c24';
+                    messageDiv.style.border = '1px solid #f5c6cb';
+                    messageDiv.innerHTML = '❌ ' + result.error;
+                    
+                    // Reset button
+                    loginBtn.disabled = false;
+                    btnText.style.display = 'inline-block';
+                    btnLoader.style.display = 'none';
+                }
+            } catch (error) {
+                messageDiv.style.display = 'block';
+                messageDiv.className = 'message error';
+                messageDiv.style.background = '#f8d7da';
+                messageDiv.style.color = '#721c24';
+                messageDiv.style.border = '1px solid #f5c6cb';
+                messageDiv.innerHTML = '❌ An error occurred. Please try again.';
+                
+                loginBtn.disabled = false;
+                btnText.style.display = 'inline-block';
+                btnLoader.style.display = 'none';
+            }
+        });
+
+        // Toggle password visibility
+        document.querySelector('.toggle-password').addEventListener('click', function() {
+            const passwordInput = document.getElementById('password');
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            this.classList.toggle('fa-eye');
+            this.classList.toggle('fa-eye-slash');
+        });
+
+        // Check if user is already logged in
+        if (auth.isAuthenticated && auth.isAuthenticated()) {
+            const user = auth.getCurrentUser();
+            if (user) {
+                const role = user.role.toLowerCase();
+                const dashboardMap = {
+                    'admin': 'admin',
+                    'manager': 'manager',
+                    'responder': 'responder',
+                    'user': 'citizen',
+                    'citizen': 'citizen'
+                };
+                const dashboardPage = dashboardMap[role] || 'citizen';
+                window.location.href = `dashboard/${dashboardPage}.html`;
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Management & Alert System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-shield-alt"></i>
+                <span>DisasterAlert</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#home" class="active">Home</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <div class="nav-buttons">
+                <a href="login.html" class="btn btn-outline">Login</a>
+                <a href="register.html" class="btn btn-primary">Register</a>
+            </div>
+            <div class="hamburger">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1>Disaster Management & Alert System</h1>
+            <p>Real-time disaster monitoring, instant alerts, and efficient rescue coordination to save lives.</p>
+            <div class="hero-buttons">
+                <a href="register.html" class="btn btn-primary btn-large">Get Started</a>
+                <a href="#features" class="btn btn-outline-light btn-large">Learn More</a>
+            </div>
+        </div>
+        <div class="hero-stats">
+            <div class="stat-card">
+                <i class="fas fa-bell"></i>
+                <div class="stat-info">
+                    <span class="stat-number" id="activeAlerts">0</span>
+                    <span class="stat-label">Active Alerts</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-users"></i>
+                <div class="stat-info">
+                    <span class="stat-number" id="activeResponders">0</span>
+                    <span class="stat-label">Responders</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <i class="fas fa-check-circle"></i>
+                <div class="stat-info">
+                    <span class="stat-number" id="rescuesCompleted">0</span>
+                    <span class="stat-label">Rescues</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="container">
+            <h2 class="section-title">Key Features</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-map-marked-alt"></i>
+                    </div>
+                    <h3>Real-time Monitoring</h3>
+                    <p>Live disaster tracking with interactive maps and automatic alerts from multiple data sources.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-broadcast-tower"></i>
+                    </div>
+                    <h3>Instant Alerts</h3>
+                    <p>Broadcast emergency alerts to citizens in affected zones via email, SMS, and in-app notifications.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-people-arrows"></i>
+                    </div>
+                    <h3>Rescue Coordination</h3>
+                    <p>Efficient task assignment and progress tracking for responders with real-time updates.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h3>Analytics Dashboard</h3>
+                    <p>Comprehensive reports and insights on disaster patterns, response times, and performance metrics.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-it-works">
+        <div class="container">
+            <h2 class="section-title">How It Works</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <h3>Monitor</h3>
+                    <p>Continuous monitoring of disaster data from multiple sources including weather APIs and seismic sensors.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <h3>Alert</h3>
+                    <p>Instant broadcasting of alerts to affected regions with severity levels and safety instructions.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <h3>Respond</h3>
+                    <p>Efficient task assignment to responders with real-time progress tracking and coordination.</p>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <h3>Analyze</h3>
+                    <p>Detailed analytics and reports for continuous improvement and disaster preparedness.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Live Disaster Map Preview -->
+    <section class="map-preview">
+        <div class="container">
+            <h2 class="section-title">Live Disaster Map</h2>
+            <div class="map-container" id="previewMap">
+                <!-- Map will be loaded here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>DisasterAlert</h3>
+                    <p>Saving lives through technology and real-time coordination.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="#features">Features</a></li>
+                        <li><a href="#about">About</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <p><i class="fas fa-phone"></i> Emergency: 911</p>
+                    <p><i class="fas fa-envelope"></i> support@disasteralert.com</p>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Disaster Management & Alert System. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/api.js"></script>
+    <script src="js/map.js"></script>
+    <script>
+        // Load statistics
+        async function loadStats() {
+            try {
+                const response = await api.get('/analytics/dashboard');
+                const data = response.data;
+                
+                document.getElementById('activeAlerts').textContent = data.activeAlerts || 0;
+                document.getElementById('activeResponders').textContent = data.activeResponders || 0;
+                document.getElementById('rescuesCompleted').textContent = data.completedTasks || 0;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // Initialize map
+        async function initPreviewMap() {
+            try {
+                const mapApiKey = await mapService.getApiKey();
+                // Initialize map with key
+                console.log('Map initialized with key:', mapApiKey);
+            } catch (error) {
+                console.error('Error initializing map:', error);
+            }
+        }
+
+        // Load data on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStats();
+            initPreviewMap();
+        });
+
+        // Mobile menu toggle
+        document.querySelector('.hamburger').addEventListener('click', () => {
+            document.querySelector('.nav-menu').classList.toggle('active');
+        });
+    </script>
+</body>
+</html>

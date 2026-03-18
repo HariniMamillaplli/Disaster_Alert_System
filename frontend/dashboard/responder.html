@@ -1,0 +1,998 @@
+<!--
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responder Dashboard - Disaster Management System</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="dashboard-body">
+    <div class="dashboard-container">
+        
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-shield-alt"></i>
+                <span class="sidebar-title">DisasterAlert</span>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="active">
+                        <a href="#dashboard" onclick="loadSection('overview')">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#tasks" onclick="loadSection('tasks')">
+                            <i class="fas fa-tasks"></i>
+                            <span>My Tasks</span>
+                            <span class="badge" id="taskCount">0</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#alerts" onclick="loadSection('alerts')">
+                            <i class="fas fa-bell"></i>
+                            <span>Active Alerts</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#map" onclick="loadSection('map')">
+                            <i class="fas fa-map-marked-alt"></i>
+                            <span>Response Map</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#history" onclick="loadSection('history')">
+                            <i class="fas fa-history"></i>
+                            <span>Response History</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#profile" onclick="loadSection('profile')">
+                            <i class="fas fa-user"></i>
+                            <span>Profile</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <img src="https://ui-avatars.com/api/?name=John+Responder&background=2563eb&color=fff" alt="Responder">
+                    <div>
+                        <p class="user-name" id="userName">John Responder</p>
+                        <p class="user-role">First Responder</p>
+                    </div>
+                </div>
+                <div class="status-toggle">
+                    <label class="switch">
+                        <input type="checkbox" id="availabilityToggle" checked onchange="toggleAvailability()">
+                        <span class="slider round"></span>
+                    </label>
+                    <span id="availabilityStatus">Available</span>
+                </div>
+                <button class="logout-btn" onclick="auth.logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </aside>
+
+        
+        <main class="main-content" id="mainContent">
+            
+        </main>
+    </div>
+
+    
+    <template id="overview-template">
+        <div class="content-header">
+            <h1>Welcome Back, <span id="responderName">John</span>!</h1>
+            <div class="current-time">
+                <i class="far fa-clock"></i>
+                <span id="currentDateTime"></span>
+            </div>
+        </div>
+
+        
+        <div class="stats-grid">
+            <div class="stat-card primary">
+                <div class="stat-icon">
+                    <i class="fas fa-tasks"></i>
+                </div>
+                <div class="stat-details">
+                    <h3>Active Tasks</h3>
+                    <p class="stat-number" id="activeTasks">0</p>
+                </div>
+            </div>
+            
+            <div class="stat-card success">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-details">
+                    <h3>Completed Today</h3>
+                    <p class="stat-number" id="completedToday">0</p>
+                </div>
+            </div>
+            
+            <div class="stat-card warning">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-details">
+                    <h3>Avg Response Time</h3>
+                    <p class="stat-number" id="avgResponseTime">0</p>
+                    <span>minutes</span>
+                </div>
+            </div>
+            
+            <div class="stat-card info">
+                <div class="stat-icon">
+                    <i class="fas fa-map-pin"></i>
+                </div>
+                <div class="stat-details">
+                    <h3>Current Zone</h3>
+                    <p class="stat-text" id="currentZone">Mumbai Central</p>
+                </div>
+            </div>
+        </div>
+
+        
+        <div class="section-card">
+            <div class="card-header">
+                <h3>My Active Tasks</h3>
+                <a href="#" onclick="loadSection('tasks')">View All</a>
+            </div>
+            <div class="task-list" id="activeTasksList">
+               
+            </div>
+        </div>
+
+        
+        <div class="section-card">
+            <div class="card-header">
+                <h3>Recent Alerts in Your Area</h3>
+                <a href="#" onclick="loadSection('alerts')">View All</a>
+            </div>
+            <div class="alerts-scroll" id="recentAlertsList">
+                
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <h3>Quick Actions</h3>
+            <div class="action-buttons">
+                <button class="action-btn" onclick="acknowledgeAllAlerts()">
+                    <i class="fas fa-check-double"></i>
+                    <span>Acknowledge All Alerts</span>
+                </button>
+                <button class="action-btn" onclick="updateStatus()">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>Update Task Status</span>
+                </button>
+                <button class="action-btn" onclick="requestBackup()">
+                    <i class="fas fa-hand-paper"></i>
+                    <span>Request Backup</span>
+                </button>
+                <button class="action-btn" onclick="reportIncident()">
+                    <i class="fas fa-flag"></i>
+                    <span>Report Incident</span>
+                </button>
+            </div>
+        </div>
+    </template>
+
+    <template id="tasks-template">
+        <div class="content-header">
+            <h1>My Rescue Tasks</h1>
+            <div class="filter-tabs">
+                <button class="filter-btn active" onclick="filterTasks('all')">All</button>
+                <button class="filter-btn" onclick="filterTasks('pending')">Pending</button>
+                <button class="filter-btn" onclick="filterTasks('ongoing')">Ongoing</button>
+                <button class="filter-btn" onclick="filterTasks('completed')">Completed</button>
+            </div>
+        </div>
+
+        <div class="tasks-grid" id="tasksGrid">
+            
+        </div>
+    </template>
+
+    <template id="map-template">
+        <div class="content-header">
+            <h1>Response Map</h1>
+            <div class="map-controls">
+                <button class="btn btn-outline" onclick="centerOnMyLocation()">
+                    <i class="fas fa-crosshairs"></i> My Location
+                </button>
+                <button class="btn btn-outline" onclick="refreshMap()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+        </div>
+        
+        <div class="map-container-full">
+            <div id="responderMap" class="full-map"></div>
+        </div>
+        
+        <div class="map-legend">
+            <div class="legend-item">
+                <span class="dot danger"></span>
+                <span>Critical Disaster</span>
+            </div>
+            <div class="legend-item">
+                <span class="dot warning"></span>
+                <span>High Disaster</span>
+            </div>
+            <div class="legend-item">
+                <span class="dot success"></span>
+                <span>My Location</span>
+            </div>
+            <div class="legend-item">
+                <span class="dot info"></span>
+                <span>Other Responders</span>
+            </div>
+            <div class="legend-item">
+                <span class="dot primary"></span>
+                <span>Rescue Request</span>
+            </div>
+        </div>
+    </template>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/auth.js"></script>
+    <script src="../js/responder.js"></script>
+    <script src="../js/map.js"></script>
+    <script>
+        // Check authentication
+        if (!auth.isAuthenticated() || !auth.hasRole('RESPONDER')) {
+            window.location.href = '../login.html';
+        }
+
+        const user = auth.getCurrentUser();
+        document.getElementById('userName').textContent = user.fullName;
+        document.getElementById('responderName')?.textContent = user.fullName.split(' ')[0];
+
+        let currentSection = 'overview';
+        let responderLocation = null;
+
+        function loadSection(section) {
+            currentSection = section;
+            const template = document.getElementById(`${section}-template`);
+            if (template) {
+                document.getElementById('mainContent').innerHTML = template.innerHTML;
+                
+                // Update active menu
+                document.querySelectorAll('.sidebar-nav li').forEach(li => li.classList.remove('active'));
+                event?.target?.closest('li')?.classList.add('active');
+                
+                switch(section) {
+                    case 'overview':
+                        loadResponderOverview();
+                        break;
+                    case 'tasks':
+                        loadResponderTasks();
+                        break;
+                    case 'alerts':
+                        loadResponderAlerts();
+                        break;
+                    case 'map':
+                        initResponderMap();
+                        break;
+                    case 'history':
+                        loadResponderHistory();
+                        break;
+                    case 'profile':
+                        loadResponderProfile();
+                        break;
+                }
+            }
+        }
+
+        // Get user's location
+        if (navigator.geolocation) {
+            navigator.geolocation.watchPosition(
+                function(position) {
+                    responderLocation = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude
+                    };
+                    updateResponderLocation(responderLocation);
+                },
+                function(error) {
+                    console.error('Error getting location:', error);
+                },
+                { enableHighAccuracy: true }
+            );
+        }
+
+        function updateResponderLocation(location) {
+            // Send location to server
+            api.post('/responders/location', location).catch(console.error);
+        }
+
+        function toggleAvailability() {
+            const isAvailable = document.getElementById('availabilityToggle').checked;
+            const status = document.getElementById('availabilityStatus');
+            
+            status.textContent = isAvailable ? 'Available' : 'Busy';
+            status.style.color = isAvailable ? '#10b981' : '#ef4444';
+            
+            // Update server
+            api.put('/responders/availability', { available: isAvailable }).catch(console.error);
+        }
+
+        // WebSocket connection
+        websocket.connect({
+            onConnect: function() {
+                // Subscribe to new tasks
+                websocket.subscribe('/user/queue/tasks', function(task) {
+                    showNotification('New task assigned!', 'info');
+                    if (currentSection === 'overview' || currentSection === 'tasks') {
+                        loadResponderTasks();
+                    }
+                    updateTaskCount();
+                });
+                
+                // Subscribe to alerts
+                websocket.subscribe('/topic/alerts', function(alert) {
+                    if (alert.region === user.region) {
+                        showNotification('New alert in your area!', 'warning');
+                    }
+                });
+            }
+        });
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.remove(), 5000);
+        }
+
+        function acknowledgeAllAlerts() {
+            api.post('/alerts/acknowledge-all').then(() => {
+                showNotification('All alerts acknowledged', 'success');
+            }).catch(console.error);
+        }
+
+        function updateStatus() {
+            // Show status update modal
+            showStatusUpdateModal();
+        }
+
+        function requestBackup() {
+            if (responderLocation) {
+                api.post('/responders/request-backup', {
+                    location: responderLocation
+                }).then(() => {
+                    showNotification('Backup request sent', 'success');
+                }).catch(console.error);
+            }
+        }
+
+        function reportIncident() {
+            // Show incident report modal
+            showIncidentModal();
+        }
+
+        loadSection('overview');
+    </script>
+</body>
+</html>
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responder Dashboard - Disaster Management System</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body class="dashboard-body">
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-shield-alt"></i>
+                <span class="sidebar-title">DisasterAlert</span>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="active">
+                        <a href="#" onclick="loadSection('overview'); return false;">
+                            <i class="fas fa-tachometer-alt"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="loadSection('tasks'); return false;">
+                            <i class="fas fa-tasks"></i>
+                            <span>My Tasks</span>
+                            <span class="badge" id="taskCount">0</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="loadSection('alerts'); return false;">
+                            <i class="fas fa-bell"></i>
+                            <span>Active Alerts</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="loadSection('map'); return false;">
+                            <i class="fas fa-map-marked-alt"></i>
+                            <span>Response Map</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="loadSection('history'); return false;">
+                            <i class="fas fa-history"></i>
+                            <span>Response History</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="loadSection('profile'); return false;">
+                            <i class="fas fa-user"></i>
+                            <span>Profile</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <img src="https://ui-avatars.com/api/?name=John+Responder&background=2563eb&color=fff" alt="Responder">
+                    <div>
+                        <p class="user-name" id="userName">John Responder</p>
+                        <p class="user-role">First Responder</p>
+                    </div>
+                </div>
+                <div class="status-toggle">
+                    <label class="switch">
+                        <input type="checkbox" id="availabilityToggle" checked onchange="toggleAvailability()">
+                        <span class="slider round"></span>
+                    </label>
+                    <span id="availabilityStatus">Available</span>
+                </div>
+                <button class="logout-btn" onclick="auth.logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Dynamic content will be loaded here -->
+        </main>
+    </div>
+
+    <!-- Templates -->
+    <template id="overview-template">
+        <div class="content-header">
+            <h1>Welcome Back, <span id="responderName">John</span>!</h1>
+            <div class="current-time">
+                <i class="far fa-clock"></i>
+                <span id="currentDateTime"></span>
+            </div>
+        </div>
+
+        <!-- Status Cards -->
+        <div class="stats-grid">
+            <div class="stat-card primary">
+                <div class="stat-icon">
+                    <i class="fas fa-tasks"></i>
+                </div>
+                <div class="stat-details">
+                    <h3>Active Tasks</h3>
+                    <p class="stat-number" id="activeTasks">0</p>
+                </div>
+            </div>
+            
+            <div class="stat-card success">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-details">
+                    <h3>Completed Today</h3>
+                    <p class="stat-number" id="completedToday">0</p>
+                </div>
+            </div>
+            
+            <div class="stat-card warning">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-details">
+                    <h3>Avg Response Time</h3>
+                    <p class="stat-number" id="avgResponseTime">0</p>
+                    <span>minutes</span>
+                </div>
+            </div>
+            
+            <div class="stat-card info">
+                <div class="stat-icon">
+                    <i class="fas fa-map-pin"></i>
+                </div>
+                <div class="stat-details">
+                    <h3>Current Zone</h3>
+                    <p class="stat-text" id="currentZone">Mumbai Central</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Tasks Section -->
+        <div class="section-card">
+            <div class="card-header">
+                <h3>My Active Tasks</h3>
+                <a href="#" onclick="loadSection('tasks'); return false;">View All</a>
+            </div>
+            <div class="task-list" id="activeTasksList">
+                <!-- Dynamic task cards -->
+                <div class="loading-spinner">Loading tasks...</div>
+            </div>
+        </div>
+
+        <!-- Recent Alerts -->
+        <div class="section-card">
+            <div class="card-header">
+                <h3>Recent Alerts in Your Area</h3>
+                <a href="#" onclick="loadSection('alerts'); return false;">View All</a>
+            </div>
+            <div class="alerts-scroll" id="recentAlertsList">
+                <!-- Dynamic alerts -->
+                <div class="loading-spinner">Loading alerts...</div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions">
+            <h3>Quick Actions</h3>
+            <div class="action-buttons">
+                <button class="action-btn" onclick="acknowledgeAllAlerts()">
+                    <i class="fas fa-check-double"></i>
+                    <span>Acknowledge All Alerts</span>
+                </button>
+                <button class="action-btn" onclick="updateStatus()">
+                    <i class="fas fa-sync-alt"></i>
+                    <span>Update Task Status</span>
+                </button>
+                <button class="action-btn" onclick="requestBackup()">
+                    <i class="fas fa-hand-paper"></i>
+                    <span>Request Backup</span>
+                </button>
+                <button class="action-btn" onclick="reportIncident()">
+                    <i class="fas fa-flag"></i>
+                    <span>Report Incident</span>
+                </button>
+            </div>
+        </div>
+    </template>
+
+    <template id="tasks-template">
+        <div class="content-header">
+            <h1>My Rescue Tasks</h1>
+            <div class="filter-tabs">
+                <button class="filter-btn active" onclick="filterTasks('all'); return false;">All</button>
+                <button class="filter-btn" onclick="filterTasks('pending'); return false;">Pending</button>
+                <button class="filter-btn" onclick="filterTasks('ongoing'); return false;">Ongoing</button>
+                <button class="filter-btn" onclick="filterTasks('completed'); return false;">Completed</button>
+            </div>
+        </div>
+
+        <div class="tasks-grid" id="tasksGrid">
+            <!-- Dynamic task cards -->
+            <div class="loading-spinner">Loading tasks...</div>
+        </div>
+    </template>
+
+    <template id="alerts-template">
+        <div class="content-header">
+            <h1>Active Alerts</h1>
+            <button class="btn btn-primary" onclick="refreshAlerts()">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+        </div>
+        <div id="alertsList" class="alerts-list">
+            <!-- Dynamic alerts will be loaded here -->
+        </div>
+    </template>
+
+    <template id="history-template">
+        <div class="content-header">
+            <h1>Response History</h1>
+            <div class="date-filter">
+                <input type="date" id="historyStartDate">
+                <span>to</span>
+                <input type="date" id="historyEndDate">
+                <button class="btn btn-primary" onclick="filterHistory()">Apply</button>
+            </div>
+        </div>
+        <div id="historyList" class="history-list">
+            <!-- Dynamic history will be loaded here -->
+        </div>
+    </template>
+
+    <template id="profile-template">
+        <div class="content-header">
+            <h1>My Profile</h1>
+        </div>
+        <div class="profile-container">
+            <!-- Profile content will be loaded here -->
+        </div>
+    </template>
+
+    <template id="map-template">
+        <div class="content-header">
+            <h1>Response Map</h1>
+            <div class="map-controls">
+                <button class="btn btn-outline" onclick="centerOnMyLocation()">
+                    <i class="fas fa-crosshairs"></i> My Location
+                </button>
+                <button class="btn btn-outline" onclick="refreshMap()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+        </div>
+        
+        <div class="map-container-full">
+            <div id="responderMap" class="full-map" style="height: 500px; background: #f0f0f0; display: flex; align-items: center; justify-content: center;">
+                <!-- Map will be initialized here -->
+                <p>Loading map...</p>
+            </div>
+        </div>
+        
+        <div class="map-legend">
+            <div class="legend-item">
+                <span class="dot danger"></span>
+                <span>Critical Disaster</span>
+            </div>
+            <div class="legend-item">
+                <span class="dot warning"></span>
+                <span>High Disaster</span>
+            </div>
+            <div class="legend-item">
+                <span class="dot success"></span>
+                <span>My Location</span>
+            </div>
+            <div class="legend-item">
+                <span class="dot info"></span>
+                <span>Other Responders</span>
+            </div>
+            <div class="legend-item">
+                <span class="dot primary"></span>
+                <span>Rescue Request</span>
+            </div>
+        </div>
+    </template>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+    <script src="../js/api.js"></script>
+    <!-- REMOVED: <script src="../js/auth.js"></script> -->
+    <script src="../js/responder.js"></script>
+    <script src="../js/map.js"></script>
+    <script>
+        // Check authentication
+        if (!auth.isAuthenticated()) {
+            window.location.href = '../login.html';
+        }
+
+        const user = auth.getCurrentUser();
+        if (!user) {
+            window.location.href = '../login.html';
+        }
+
+        // Check if user has responder role (case insensitive)
+        const userRole = (user.role || '').toLowerCase();
+        if (userRole !== 'responder' && userRole !== 'admin') {
+            alert('Access denied. Responder access only.');
+            window.location.href = '../login.html';
+        }
+
+        // Set user name
+        document.getElementById('userName').textContent = user.fullName || user.email || 'Responder';
+        
+        // Update current time
+        function updateDateTime() {
+            const now = new Date();
+            document.getElementById('currentDateTime').textContent = now.toLocaleString();
+        }
+        setInterval(updateDateTime, 1000);
+        updateDateTime();
+
+        let currentSection = 'overview';
+        let responderLocation = null;
+
+        function loadSection(section) {
+            currentSection = section;
+            const template = document.getElementById(`${section}-template`);
+            
+            if (template) {
+                document.getElementById('mainContent').innerHTML = template.innerHTML;
+                
+                // Update active menu
+                document.querySelectorAll('.sidebar-nav li').forEach(li => li.classList.remove('active'));
+                const activeLink = document.querySelector(`.sidebar-nav a[onclick*="${section}"]`);
+                if (activeLink) {
+                    activeLink.closest('li').classList.add('active');
+                }
+                
+                // Load section data
+                switch(section) {
+                    case 'overview':
+                        loadResponderOverview();
+                        break;
+                    case 'tasks':
+                        loadResponderTasks();
+                        break;
+                    case 'alerts':
+                        loadResponderAlerts();
+                        break;
+                    case 'map':
+                        setTimeout(() => initResponderMap(), 100);
+                        break;
+                    case 'history':
+                        loadResponderHistory();
+                        break;
+                    case 'profile':
+                        loadResponderProfile();
+                        break;
+                }
+            }
+        }
+
+        // Load overview data
+        async function loadResponderOverview() {
+            try {
+                const tasks = await api.get('/responder/tasks');
+                const alerts = await api.get('/alerts/active');
+                
+                document.getElementById('activeTasks').textContent = tasks.filter(t => t.status !== 'completed').length || 0;
+                document.getElementById('completedToday').textContent = tasks.filter(t => {
+                    const today = new Date().toDateString();
+                    return t.status === 'completed' && new Date(t.completedAt).toDateString() === today;
+                }).length || 0;
+                
+                document.getElementById('activeTasksList').innerHTML = tasks.slice(0, 5).map(task => `
+                    <div class="task-card ${task.priority}">
+                        <h4>${task.title}</h4>
+                        <p>${task.description}</p>
+                        <span class="task-status ${task.status}">${task.status}</span>
+                    </div>
+                `).join('') || '<p>No active tasks</p>';
+                
+                document.getElementById('recentAlertsList').innerHTML = alerts.slice(0, 5).map(alert => `
+                    <div class="alert-item ${alert.severity}">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div>
+                            <h4>${alert.title}</h4>
+                            <p>${alert.message}</p>
+                        </div>
+                    </div>
+                `).join('') || '<p>No recent alerts</p>';
+                
+            } catch (error) {
+                console.error('Error loading overview:', error);
+            }
+        }
+
+        // Load tasks data
+        async function loadResponderTasks() {
+            try {
+                const tasks = await api.get('/responder/tasks');
+                document.getElementById('tasksGrid').innerHTML = tasks.map(task => `
+                    <div class="task-card ${task.priority}">
+                        <h4>${task.title}</h4>
+                        <p>${task.description}</p>
+                        <span class="task-status ${task.status}">${task.status}</span>
+                        <button onclick="updateTaskStatus(${task.id})" class="btn-small">Update</button>
+                    </div>
+                `).join('') || '<p>No tasks assigned</p>';
+            } catch (error) {
+                console.error('Error loading tasks:', error);
+            }
+        }
+
+        // Load alerts data
+        async function loadResponderAlerts() {
+            try {
+                const alerts = await api.get('/alerts/active');
+                document.getElementById('alertsList').innerHTML = alerts.map(alert => `
+                    <div class="alert-item ${alert.severity}">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div>
+                            <h4>${alert.title}</h4>
+                            <p>${alert.message}</p>
+                            <small>${alert.location}</small>
+                        </div>
+                        <button onclick="acknowledgeAlert(${alert.id})">Acknowledge</button>
+                    </div>
+                `).join('') || '<p>No active alerts</p>';
+            } catch (error) {
+                console.error('Error loading alerts:', error);
+            }
+        }
+
+        // Initialize map
+        function initResponderMap() {
+            const mapDiv = document.getElementById('responderMap');
+            if (mapDiv && !window.mapInitialized) {
+                mapDiv.innerHTML = '<iframe width="100%" height="500" frameborder="0" scrolling="no" marginheight="0" marginwidth="0" src="https://maps.google.com/maps?q=india&t=&z=5&ie=UTF8&iwloc=&output=embed"></iframe>';
+                window.mapInitialized = true;
+            }
+        }
+
+        // Get user's location
+        if (navigator.geolocation) {
+            navigator.geolocation.watchPosition(
+                function(position) {
+                    responderLocation = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude
+                    };
+                    updateResponderLocation(responderLocation);
+                },
+                function(error) {
+                    console.error('Error getting location:', error);
+                },
+                { enableHighAccuracy: true }
+            );
+        }
+
+        function updateResponderLocation(location) {
+            // Send location to server
+            api.post('/responders/location', location).catch(console.error);
+        }
+
+        function toggleAvailability() {
+            const isAvailable = document.getElementById('availabilityToggle').checked;
+            const status = document.getElementById('availabilityStatus');
+            
+            status.textContent = isAvailable ? 'Available' : 'Busy';
+            status.style.color = isAvailable ? '#10b981' : '#ef4444';
+            
+            // Update server
+            api.put('/responders/availability', { available: isAvailable }).catch(console.error);
+        }
+
+        // WebSocket connection
+        if (typeof websocket !== 'undefined') {
+            websocket.connect({
+                onConnect: function() {
+                    // Subscribe to new tasks
+                    websocket.subscribe('/user/queue/tasks', function(task) {
+                        showNotification('New task assigned!', 'info');
+                        if (currentSection === 'overview' || currentSection === 'tasks') {
+                            loadSection(currentSection);
+                        }
+                        updateTaskCount();
+                    });
+                    
+                    // Subscribe to alerts
+                    websocket.subscribe('/topic/alerts', function(alert) {
+                        if (alert.region === user.region) {
+                            showNotification('New alert in your area!', 'warning');
+                        }
+                    });
+                }
+            });
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                <span>${message}</span>
+            `;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.remove(), 5000);
+        }
+
+        function updateTaskCount() {
+            api.get('/responder/tasks/count').then(data => {
+                document.getElementById('taskCount').textContent = data.count || 0;
+            }).catch(console.error);
+        }
+
+        function acknowledgeAllAlerts() {
+            api.post('/alerts/acknowledge-all').then(() => {
+                showNotification('All alerts acknowledged', 'success');
+            }).catch(() => {
+                showNotification('Demo: All alerts acknowledged', 'success');
+            });
+        }
+
+        function updateStatus() {
+            alert('Update status modal would open here');
+        }
+
+        function requestBackup() {
+            if (responderLocation) {
+                api.post('/responders/request-backup', {
+                    location: responderLocation
+                }).then(() => {
+                    showNotification('Backup request sent', 'success');
+                }).catch(() => {
+                    showNotification('Demo: Backup request sent', 'success');
+                });
+            } else {
+                showNotification('Location not available', 'error');
+            }
+        }
+
+        function reportIncident() {
+            alert('Incident report modal would open here');
+        }
+
+        function filterTasks(filter) {
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            // Implement filter logic
+        }
+
+        function refreshAlerts() {
+            loadResponderAlerts();
+        }
+
+        function centerOnMyLocation() {
+            if (responderLocation) {
+                alert(`Centering on location: ${responderLocation.lat}, ${responderLocation.lng}`);
+            }
+        }
+
+        function refreshMap() {
+            window.mapInitialized = false;
+            initResponderMap();
+        }
+
+        function filterHistory() {
+            alert('History filter applied');
+        }
+
+        async function loadResponderHistory() {
+            try {
+                const history = await api.get('/responder/history');
+                document.getElementById('historyList').innerHTML = history.map(item => `
+                    <div class="history-item">
+                        <h4>${item.title}</h4>
+                        <p>${item.description}</p>
+                        <small>${new Date(item.date).toLocaleString()}</small>
+                    </div>
+                `).join('') || '<p>No history available</p>';
+            } catch (error) {
+                console.error('Error loading history:', error);
+            }
+        }
+
+        async function loadResponderProfile() {
+            try {
+                const profile = await api.get('/responder/profile');
+                // Implement profile display
+            } catch (error) {
+                console.error('Error loading profile:', error);
+            }
+        }
+
+        // Load initial section
+        loadSection('overview');
+        updateTaskCount();
+    </script>
+</body>
+</html>

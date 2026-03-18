@@ -1,0 +1,1067 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Citizen Dashboard - Disaster Management System</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Additional styles for citizen dashboard */
+        .alert-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+            max-width: 400px;
+        }
+        
+        .alert-notification.critical { border-left: 4px solid #dc2626; }
+        .alert-notification.high { border-left: 4px solid #f97316; }
+        .alert-notification.medium { border-left: 4px solid #eab308; }
+        .alert-notification.low { border-left: 4px solid #22c55e; }
+        
+        .alert-icon {
+            background: #fee2e2;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #dc2626;
+        }
+        
+        .alert-content {
+            flex: 1;
+        }
+        
+        .alert-content h4 {
+            margin: 0 0 5px 0;
+            color: #333;
+        }
+        
+        .alert-content p {
+            margin: 0 0 5px 0;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .alert-content small {
+            color: #999;
+            font-size: 12px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 50px auto;
+            padding: 0;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .modal-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px 10px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        #emergencyForm {
+            padding: 20px;
+        }
+        
+        .location-input {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .location-input input {
+            flex: 1;
+        }
+        
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+        
+        .welcome-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 30px;
+            border-radius: 10px;
+            color: white;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .quick-actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .action-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        
+        .action-card.emergency {
+            background: #fee2e2;
+            border: 2px solid #dc2626;
+        }
+        
+        .action-card i {
+            font-size: 40px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .action-card.emergency i {
+            color: #dc2626;
+        }
+        
+        .action-card h3 {
+            margin: 10px 0 5px;
+            color: #333;
+        }
+        
+        .action-card p {
+            color: #666;
+            font-size: 14px;
+            margin: 0;
+        }
+        
+        .contacts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .contact-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .contact-card i {
+            font-size: 24px;
+            color: #667eea;
+        }
+        
+        .contact-card h4 {
+            margin: 0;
+            font-size: 14px;
+            color: #333;
+        }
+        
+        .contact-card .phone-number {
+            margin: 5px 0 0;
+            font-size: 16px;
+            font-weight: bold;
+            color: #2563eb;
+        }
+        
+        .alert-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .alert-card.critical { border-left-color: #dc2626; }
+        .alert-card.high { border-left-color: #f97316; }
+        .alert-card.medium { border-left-color: #eab308; }
+        .alert-card.low { border-left-color: #22c55e; }
+        
+        .dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .dot.critical { background: #dc2626; }
+        .dot.high { background: #f97316; }
+        .dot.medium { background: #eab308; }
+        .dot.low { background: #22c55e; }
+        
+        .map-legend-compact {
+            display: flex;
+            gap: 20px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .loading-spinner {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        
+        .loading-spinner i {
+            font-size: 30px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body class="dashboard-body">
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-shield-alt"></i>
+                <span class="sidebar-title">DisasterAlert</span>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <ul>
+                    <li class="active">
+                        <a href="#" onclick="loadSection('overview'); return false;">
+                            <i class="fas fa-home"></i>
+                            <span>Home</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="loadSection('alerts'); return false;">
+                            <i class="fas fa-bell"></i>
+                            <span>Alerts</span>
+                            <span class="badge" id="alertCount">0</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="loadSection('requests'); return false;">
+                            <i class="fas fa-hand-holding-heart"></i>
+                            <span>My Requests</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="loadSection('safety'); return false;">
+                            <i class="fas fa-book"></i>
+                            <span>Safety Tips</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="loadSection('map'); return false;">
+                            <i class="fas fa-map-marked-alt"></i>
+                            <span>Disaster Map</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" onclick="loadSection('profile'); return false;">
+                            <i class="fas fa-user"></i>
+                            <span>Profile</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <img src="https://ui-avatars.com/api/?name=Jane+Citizen&background=2563eb&color=fff" alt="Citizen">
+                    <div>
+                        <p class="user-name" id="userName">Jane Citizen</p>
+                        <p class="user-role">Citizen</p>
+                        <p class="user-region" id="userRegion">Mumbai</p>
+                    </div>
+                </div>
+                <button class="logout-btn" onclick="auth.logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Dynamic content will be loaded here -->
+            <div class="loading-spinner">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p>Loading dashboard...</p>
+            </div>
+        </main>
+    </div>
+
+    <!-- Emergency SOS Button -->
+    <button class="sos-button" onclick="showEmergencyModal()">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>SOS</span>
+    </button>
+
+    <!-- Templates -->
+    <template id="overview-template">
+        <!-- Welcome Banner -->
+        <div class="welcome-banner">
+            <div class="welcome-content">
+                <h1>Welcome, <span id="citizenName">Jane</span>!</h1>
+                <p>Stay informed and safe. Check active alerts in your area.</p>
+            </div>
+            <div class="weather-widget" id="weatherWidget">
+                <!-- Weather info will be loaded -->
+                <i class="fas fa-sun"></i> Loading weather...
+            </div>
+        </div>
+
+        <!-- Current Alerts -->
+        <div class="alerts-section">
+            <h2>Active Alerts in Your Area</h2>
+            <div class="alerts-container" id="activeAlertsList">
+                <div class="loading-spinner">Loading alerts...</div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions-grid">
+            <div class="action-card emergency" onclick="showEmergencyModal()">
+                <i class="fas fa-exclamation-circle"></i>
+                <h3>Request Rescue</h3>
+                <p>Emergency? Request immediate help</p>
+            </div>
+            
+            <div class="action-card" onclick="loadSection('safety')">
+                <i class="fas fa-shield-alt"></i>
+                <h3>Safety Tips</h3>
+                <p>Learn how to stay safe</p>
+            </div>
+            
+            <div class="action-card" onclick="loadSection('map')">
+                <i class="fas fa-map"></i>
+                <h3>View Map</h3>
+                <p>See disaster zones near you</p>
+            </div>
+            
+            <div class="action-card" onclick="loadSection('requests')">
+                <i class="fas fa-history"></i>
+                <h3>My Requests</h3>
+                <p>Track your rescue requests</p>
+            </div>
+        </div>
+
+        <!-- Recent Disasters -->
+        <div class="recent-disasters">
+            <h2>Recent Disasters in Your Region</h2>
+            <div class="disaster-timeline" id="recentDisastersList">
+                <div class="loading-spinner">Loading disasters...</div>
+            </div>
+        </div>
+
+        <!-- Emergency Contacts -->
+        <div class="emergency-contacts">
+            <h2>Emergency Contacts</h2>
+            <div class="contacts-grid">
+                <div class="contact-card">
+                    <i class="fas fa-phone-alt"></i>
+                    <div>
+                        <h4>Police</h4>
+                        <p class="phone-number">100</p>
+                    </div>
+                </div>
+                <div class="contact-card">
+                    <i class="fas fa-ambulance"></i>
+                    <div>
+                        <h4>Ambulance</h4>
+                        <p class="phone-number">102</p>
+                    </div>
+                </div>
+                <div class="contact-card">
+                    <i class="fas fa-fire-extinguisher"></i>
+                    <div>
+                        <h4>Fire</h4>
+                        <p class="phone-number">101</p>
+                    </div>
+                </div>
+                <div class="contact-card">
+                    <i class="fas fa-shield-alt"></i>
+                    <div>
+                        <h4>Disaster Helpline</h4>
+                        <p class="phone-number">1070</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="alerts-template">
+        <div class="content-header">
+            <h1>Active Alerts</h1>
+            <button class="btn btn-primary" onclick="refreshAlerts()">
+                <i class="fas fa-sync-alt"></i> Refresh
+            </button>
+        </div>
+        <div id="alertsList" class="alerts-list">
+            <div class="loading-spinner">Loading alerts...</div>
+        </div>
+    </template>
+
+    <template id="requests-template">
+        <div class="content-header">
+            <h1>My Rescue Requests</h1>
+            <button class="btn btn-primary" onclick="showEmergencyModal()">
+                <i class="fas fa-plus"></i> New Request
+            </button>
+        </div>
+
+        <div class="requests-list" id="requestsList">
+            <div class="loading-spinner">Loading requests...</div>
+        </div>
+    </template>
+
+    <template id="safety-template">
+        <div class="content-header">
+            <h1>Safety Guidelines</h1>
+            <div class="search-safety">
+                <input type="text" placeholder="Search safety tips..." id="safetySearch" onkeyup="searchSafetyTips()">
+            </div>
+        </div>
+
+        <div class="safety-categories">
+            <div class="category-tabs">
+                <button class="category-tab active" onclick="filterSafety('all'); return false;">All</button>
+                <button class="category-tab" onclick="filterSafety('flood'); return false;">Flood</button>
+                <button class="category-tab" onclick="filterSafety('earthquake'); return false;">Earthquake</button>
+                <button class="category-tab" onclick="filterSafety('cyclone'); return false;">Cyclone</button>
+                <button class="category-tab" onclick="filterSafety('fire'); return false;">Fire</button>
+            </div>
+
+            <div class="safety-grid" id="safetyTipsGrid">
+                <!-- Safety tips will be loaded -->
+            </div>
+        </div>
+    </template>
+
+    <template id="profile-template">
+        <div class="content-header">
+            <h1>My Profile</h1>
+        </div>
+        <div class="profile-container" id="profileContent">
+            <div class="loading-spinner">Loading profile...</div>
+        </div>
+    </template>
+
+    <template id="map-template">
+        <div class="content-header">
+            <h1>Disaster Map</h1>
+            <div class="map-legend-compact">
+                <span><span class="dot critical"></span> Critical</span>
+                <span><span class="dot high"></span> High</span>
+                <span><span class="dot medium"></span> Medium</span>
+                <span><span class="dot low"></span> Low</span>
+            </div>
+        </div>
+        
+        <div class="map-container-full">
+            <div id="citizenMap" class="full-map" style="height: 500px; background: #f0f0f0; display: flex; align-items: center; justify-content: center;">
+                <iframe width="100%" height="500" frameborder="0" scrolling="no" marginheight="0" marginwidth="0" src="https://maps.google.com/maps?q=india&t=&z=5&ie=UTF8&iwloc=&output=embed"></iframe>
+            </div>
+        </div>
+    </template>
+
+    <!-- Emergency Request Modal -->
+    <div id="emergencyModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Emergency Rescue Request</h2>
+                <button class="close-btn" onclick="closeModal('emergencyModal')">&times;</button>
+            </div>
+            <form id="emergencyForm" onsubmit="submitEmergencyRequest(event)">
+                <div class="form-group">
+                    <label>Emergency Type</label>
+                    <select id="emergencyType" required>
+                        <option value="">Select type</option>
+                        <option value="MEDICAL">Medical Emergency</option>
+                        <option value="FIRE">Fire</option>
+                        <option value="FLOOD">Flood</option>
+                        <option value="EARTHQUAKE">Earthquake</option>
+                        <option value="OTHER">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="emergencyDescription" required 
+                        placeholder="Describe your situation..." rows="3"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Your Location</label>
+                    <div class="location-input">
+                        <input type="text" id="emergencyLocation" required 
+                            placeholder="Enter your location">
+                        <button type="button" class="btn btn-outline" onclick="getCurrentLocation()">
+                            <i class="fas fa-location-arrow"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Number of People</label>
+                    <input type="number" id="peopleCount" min="1" value="1" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Priority</label>
+                    <select id="priority">
+                        <option value="HIGH">High - Immediate Danger</option>
+                        <option value="MEDIUM" selected>Medium - Need Assistance</option>
+                        <option value="LOW">Low - Can Wait</option>
+                    </select>
+                </div>
+                
+                <button type="submit" class="btn btn-danger btn-block">
+                    <i class="fas fa-exclamation-triangle"></i> Send SOS
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+    <script src="../js/api.js"></script>
+    <!-- REMOVED: <script src="../js/auth.js"></script> -->
+    <!-- REMOVED: <script src="../js/citizen.js"></script> -->
+    <!-- REMOVED: <script src="../js/map.js"></script> -->
+    
+    <script>
+        // Check authentication
+        if (!auth.isAuthenticated()) {
+            window.location.href = '../login.html';
+        }
+
+        const user = auth.getCurrentUser();
+        if (!user) {
+            window.location.href = '../login.html';
+        }
+
+        // Check if user has citizen role (case insensitive)
+        const userRole = (user.role || '').toLowerCase();
+        if (userRole !== 'citizen' && userRole !== 'user' && userRole !== 'admin') {
+            alert('Access denied. Citizen access only.');
+            window.location.href = '../login.html';
+        }
+
+        // Set user information
+        document.getElementById('userName').textContent = user.fullName || user.email || 'Citizen';
+        document.getElementById('userRegion').textContent = user.region || 'Unknown';
+        
+        const citizenNameSpan = document.getElementById('citizenName');
+        if (citizenNameSpan) {
+            citizenNameSpan.textContent = (user.fullName || user.email || 'User').split(' ')[0];
+        }
+
+        let currentSection = 'overview';
+
+        function loadSection(section) {
+            currentSection = section;
+            const template = document.getElementById(`${section}-template`);
+            
+            if (template) {
+                document.getElementById('mainContent').innerHTML = template.innerHTML;
+                
+                // Update active menu
+                document.querySelectorAll('.sidebar-nav li').forEach(li => li.classList.remove('active'));
+                const activeLink = document.querySelector(`.sidebar-nav a[onclick*="${section}"]`);
+                if (activeLink) {
+                    activeLink.closest('li').classList.add('active');
+                }
+                
+                // Load section data
+                switch(section) {
+                    case 'overview':
+                        loadCitizenOverview();
+                        break;
+                    case 'alerts':
+                        loadCitizenAlerts();
+                        break;
+                    case 'requests':
+                        loadCitizenRequests();
+                        break;
+                    case 'safety':
+                        loadSafetyTips();
+                        break;
+                    case 'map':
+                        // Map already loaded via iframe
+                        break;
+                    case 'profile':
+                        loadCitizenProfile();
+                        break;
+                }
+            }
+        }
+
+        // Load overview data
+        async function loadCitizenOverview() {
+            try {
+                // Get active alerts
+                const alerts = await api.get('/alerts/active').catch(() => []);
+                displayAlerts(alerts);
+                
+                // Get recent disasters
+                const disasters = await api.get('/disasters/recent').catch(() => []);
+                displayRecentDisasters(disasters);
+                
+                // Update alert count
+                updateAlertCount();
+                
+            } catch (error) {
+                console.error('Error loading overview:', error);
+                // Load demo data if API fails
+                loadDemoOverview();
+            }
+        }
+
+        function displayAlerts(alerts) {
+            const container = document.getElementById('activeAlertsList');
+            if (!container) return;
+            
+            if (alerts && alerts.length > 0) {
+                container.innerHTML = alerts.map(alert => `
+                    <div class="alert-card ${alert.severity ? alert.severity.toLowerCase() : 'medium'}">
+                        <h4>${alert.title || 'Alert'}</h4>
+                        <p>${alert.message || alert.description || 'No description'}</p>
+                        <small>${new Date(alert.createdAt || Date.now()).toLocaleString()}</small>
+                    </div>
+                `).join('');
+            } else {
+                container.innerHTML = '<p class="no-data">No active alerts in your area</p>';
+            }
+        }
+
+        function displayRecentDisasters(disasters) {
+            const container = document.getElementById('recentDisastersList');
+            if (!container) return;
+            
+            if (disasters && disasters.length > 0) {
+                container.innerHTML = disasters.map(disaster => `
+                    <div class="disaster-item">
+                        <span class="dot ${disaster.severity ? disaster.severity.toLowerCase() : 'medium'}"></span>
+                        <div>
+                            <h4>${disaster.name || 'Disaster'}</h4>
+                            <p>${disaster.location || 'Unknown location'} - ${new Date(disaster.date || Date.now()).toLocaleDateString()}</p>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                container.innerHTML = '<p class="no-data">No recent disasters</p>';
+            }
+        }
+
+        // Load alerts page
+        async function loadCitizenAlerts() {
+            try {
+                const alerts = await api.get('/alerts/active').catch(() => []);
+                const container = document.getElementById('alertsList');
+                
+                if (container) {
+                    if (alerts && alerts.length > 0) {
+                        container.innerHTML = alerts.map(alert => `
+                            <div class="alert-card ${alert.severity ? alert.severity.toLowerCase() : 'medium'}">
+                                <h4>${alert.title || 'Alert'}</h4>
+                                <p>${alert.message || alert.description || 'No description'}</p>
+                                <small>${new Date(alert.createdAt || Date.now()).toLocaleString()}</small>
+                                <button class="btn-small" onclick="acknowledgeAlert(${alert.id})">Acknowledge</button>
+                            </div>
+                        `).join('');
+                    } else {
+                        container.innerHTML = '<p class="no-data">No active alerts</p>';
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading alerts:', error);
+            }
+        }
+
+        // Load requests
+        async function loadCitizenRequests() {
+            try {
+                const requests = await api.get('/rescue/requests/my').catch(() => []);
+                const container = document.getElementById('requestsList');
+                
+                if (container) {
+                    if (requests && requests.length > 0) {
+                        container.innerHTML = requests.map(req => `
+                            <div class="request-card">
+                                <h4>${req.title || 'Rescue Request'}</h4>
+                                <p>${req.description || 'No description'}</p>
+                                <p><strong>Status:</strong> <span class="status-${req.status || 'pending'}">${req.status || 'Pending'}</span></p>
+                                <p><strong>Location:</strong> ${req.location || 'Unknown'}</p>
+                                <small>${new Date(req.createdAt || Date.now()).toLocaleString()}</small>
+                            </div>
+                        `).join('');
+                    } else {
+                        container.innerHTML = '<p class="no-data">No rescue requests found</p>';
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading requests:', error);
+            }
+        }
+
+        // Load safety tips
+        function loadSafetyTips() {
+            const safetyTips = [
+                {
+                    category: 'flood',
+                    title: 'During a Flood',
+                    tips: [
+                        'Move to higher ground immediately',
+                        'Avoid walking or driving through flood waters',
+                        'Turn off electricity and gas',
+                        'Listen to emergency alerts'
+                    ]
+                },
+                {
+                    category: 'earthquake',
+                    title: 'During an Earthquake',
+                    tips: [
+                        'Drop, Cover, and Hold On',
+                        'Stay away from windows and exterior walls',
+                        'If outdoors, move to an open area',
+                        'Be prepared for aftershocks'
+                    ]
+                },
+                {
+                    category: 'cyclone',
+                    title: 'During a Cyclone',
+                    tips: [
+                        'Stay indoors and away from windows',
+                        'Keep emergency kit ready',
+                        'Listen to weather updates',
+                        'Evacuate if authorities advise'
+                    ]
+                },
+                {
+                    category: 'fire',
+                    title: 'During a Fire',
+                    tips: [
+                        'Get out immediately, do not gather belongings',
+                        'Stay low to avoid smoke',
+                        'Check doors for heat before opening',
+                        'Call emergency services immediately'
+                    ]
+                }
+            ];
+            
+            const container = document.getElementById('safetyTipsGrid');
+            if (container) {
+                container.innerHTML = safetyTips.map(tip => `
+                    <div class="safety-card" data-category="${tip.category}">
+                        <h3>${tip.title}</h3>
+                        <ul>
+                            ${tip.tips.map(t => `<li>${t}</li>`).join('')}
+                        </ul>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Filter safety tips
+        function filterSafety(category) {
+            // Update active tab
+            document.querySelectorAll('.category-tab').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Filter cards
+            const cards = document.querySelectorAll('.safety-card');
+            cards.forEach(card => {
+                if (category === 'all' || card.dataset.category === category) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Search safety tips
+        function searchSafetyTips() {
+            const searchTerm = document.getElementById('safetySearch').value.toLowerCase();
+            const cards = document.querySelectorAll('.safety-card');
+            
+            cards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                if (text.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        // Load profile
+        async function loadCitizenProfile() {
+            try {
+                const profile = await api.get('/citizen/profile').catch(() => user);
+                const container = document.getElementById('profileContent');
+                
+                if (container) {
+                    container.innerHTML = `
+                        <div class="profile-card">
+                            <div class="profile-header">
+                                <img src="https://ui-avatars.com/api/?name=${encodeURIComponent(user.fullName || 'User')}&background=2563eb&color=fff" alt="Profile">
+                                <h2>${user.fullName || 'User'}</h2>
+                                <p>${user.email || 'No email'}</p>
+                            </div>
+                            <div class="profile-details">
+                                <p><strong>Phone:</strong> ${user.phone || 'Not provided'}</p>
+                                <p><strong>Region:</strong> ${user.region || 'Not provided'}</p>
+                                <p><strong>Role:</strong> ${user.role || 'Citizen'}</p>
+                                <p><strong>Member Since:</strong> ${new Date().toLocaleDateString()}</p>
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+            }
+        }
+
+        // Load demo data if API fails
+        function loadDemoOverview() {
+            const demoAlerts = [
+                {
+                    title: 'Heavy Rainfall Warning',
+                    description: 'Heavy rainfall expected in your area. Stay indoors.',
+                    severity: 'HIGH',
+                    createdAt: new Date()
+                },
+                {
+                    title: 'Flood Alert',
+                    description: 'Low lying areas may be affected. Prepare for evacuation.',
+                    severity: 'MEDIUM',
+                    createdAt: new Date(Date.now() - 3600000)
+                }
+            ];
+            
+            const demoDisasters = [
+                {
+                    name: 'Flood in Mumbai',
+                    location: 'Mumbai Suburbs',
+                    severity: 'HIGH',
+                    date: new Date()
+                },
+                {
+                    name: 'Earthquake in Delhi',
+                    location: 'Delhi NCR',
+                    severity: 'MEDIUM',
+                    date: new Date(Date.now() - 86400000)
+                }
+            ];
+            
+            displayAlerts(demoAlerts);
+            displayRecentDisasters(demoDisasters);
+        }
+
+        // Update alert count
+        async function updateAlertCount() {
+            try {
+                const alerts = await api.get('/alerts/active/count').catch(() => ({ count: 2 }));
+                document.getElementById('alertCount').textContent = alerts.count || 0;
+            } catch (error) {
+                document.getElementById('alertCount').textContent = '2'; // Demo count
+            }
+        }
+
+        // Refresh alerts
+        function refreshAlerts() {
+            loadCitizenAlerts();
+        }
+
+        // Acknowledge alert
+        function acknowledgeAlert(alertId) {
+            api.post(`/alerts/${alertId}/acknowledge`).catch(() => {
+                alert('Alert acknowledged');
+            });
+        }
+
+        // WebSocket connection for real-time alerts
+        if (typeof websocket !== 'undefined') {
+            websocket.connect({
+                onConnect: function() {
+                    websocket.subscribe('/topic/alerts/' + (user.region || 'all'), function(alert) {
+                        showAlertNotification(alert);
+                        if (currentSection === 'overview') {
+                            loadCitizenOverview();
+                        }
+                        updateAlertCount();
+                    });
+                }
+            });
+        }
+
+        function showAlertNotification(alert) {
+            const notification = document.createElement('div');
+            notification.className = `alert-notification ${(alert.severity || 'medium').toLowerCase()}`;
+            notification.innerHTML = `
+                <div class="alert-icon">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="alert-content">
+                    <h4>${alert.title || 'New Alert'}</h4>
+                    <p>${alert.message || alert.description || ''}</p>
+                    <small>${new Date(alert.createdAt || Date.now()).toLocaleTimeString()}</small>
+                </div>
+                <button onclick="this.parentElement.remove()">&times;</button>
+            `;
+            document.body.appendChild(notification);
+            
+            // Auto remove after 10 seconds
+            setTimeout(() => notification.remove(), 10000);
+        }
+
+        function showEmergencyModal() {
+            document.getElementById('emergencyModal').style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function getCurrentLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        // Use reverse geocoding
+                        fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${position.coords.latitude}&lon=${position.coords.longitude}`)
+                            .then(response => response.json())
+                            .then(data => {
+                                document.getElementById('emergencyLocation').value = data.display_name;
+                            })
+                            .catch(() => {
+                                document.getElementById('emergencyLocation').value = 
+                                    `${position.coords.latitude}, ${position.coords.longitude}`;
+                            });
+                    },
+                    function(error) {
+                        alert('Could not get your location. Please enter manually.');
+                    }
+                );
+            }
+        }
+
+        async function submitEmergencyRequest(event) {
+            event.preventDefault();
+            
+            const requestData = {
+                type: document.getElementById('emergencyType').value,
+                description: document.getElementById('emergencyDescription').value,
+                location: document.getElementById('emergencyLocation').value,
+                priority: document.getElementById('priority').value,
+                peopleCount: document.getElementById('peopleCount').value
+            };
+            
+            try {
+                await api.post('/rescue/requests', requestData);
+                alert('✅ Emergency request sent! Help is on the way.');
+                closeModal('emergencyModal');
+                
+                // Reset form
+                document.getElementById('emergencyForm').reset();
+                
+                // Reload requests if on that section
+                if (currentSection === 'requests') {
+                    loadCitizenRequests();
+                }
+            } catch (error) {
+                alert('❌ Failed to send request. Please call emergency services: 100, 101, 102');
+                console.error('Error:', error);
+            }
+        }
+
+        // Load initial section
+        loadSection('overview');
+        updateAlertCount();
+
+        // Check for updates every 30 seconds
+        setInterval(() => {
+            if (currentSection === 'overview') {
+                loadCitizenOverview();
+            } else if (currentSection === 'alerts') {
+                loadCitizenAlerts();
+            }
+            updateAlertCount();
+        }, 30000);
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        };
+    </script>
+</body>
+</html>
